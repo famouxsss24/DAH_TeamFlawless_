@@ -10,6 +10,7 @@
 | `field_formats.md` | 각 schema 필드의 타입, 단위, 범위, 예시 |
 | `situation_tags.md` | observed 기반 situation tag 정의 |
 | `attack_mapping.md` | 공격 3종과 schema/tag/방어 매핑 |
+| `red_agent_design.md` | Red 에이전트 8개 세부 역할 + Stealth Controller 설계 |
 | `encrypted_channel_attack_ai.md` | 암호화 통신 환경에서 Red AI가 공격 방법을 선택하는 설계 |
 
 읽는 순서:

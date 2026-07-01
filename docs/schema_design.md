@@ -2,68 +2,70 @@
 
 이 문서는 예선 MVP에서 사용할 `world`와 `blue_observed`의 JSON schema 초안이다. 공개 GNSS 규격, MAVLink 메시지 구조, 메시지 서명/인증 개념을 바탕으로 관측 가능한 값만 포함한다.
 
-## 1. 설계 원칙
+## 1. 설계 원칙 (framing A + B 통합)
+
+world 는 2층으로 구성한다. 팀 논의의 두 정의를 대체가 아니라 보강 관계로 합친 것이다.
 
 ```text
-world
-= 실제 상태, scorer only
+world.external      (framing B)
+= 전장에 실재하고 '모두 수신 가능'한 공통 외부 신호/환경/사건
+= 같은 GNSS 위성 신호, RF 방출, 적 UAV C2 burst, 날씨, 지형, 전파 환경
+= 어느 주체든 원칙적으로 관측할 수 있는 공통 현실
+
+world.entity_truth  (framing A)
+= 각 개체(UAV/임무/명령)의 실제 진실값 (러프하지만 조작되지 않음)
+= scorer 만 접근하는 채점 기준
 
 blue_observed
-= Blue 관제 AI가 수신한 값
-= 공격, 지연, replay, 센서 오류로 world와 달라질 수 있음
-
-meta
-= observed가 어떤 경로와 품질로 들어왔는지 판단하는 신뢰 단서
+= 각 주체가 world 를 '자기 센서/수신기/필터/계산기로 해석한 결과'
+= 받는 값 + 내부 센서값이며, 공격·지연·replay·센서 오류로 world 와 달라질 수 있음
+= Blue 관제 AI가 실제로 손에 쥐는 값 (redact 후 world 전체 제거)
 ```
+
+> 핵심: `blue_observed` 는 `world.external` 을 센서로 해석한 결과이자 개체 내부 센서의 보고다.
+> scorer 는 `world.entity_truth` 를 기준으로 이 해석/보고가 조작되었는지 판정한다.
+> Red 도 Blue 도 world(두 층 모두)를 직접 보지 않는다.
 
 ## 2. World Schema
 
 ```json
 {
   "world": {
-    "time": {
-      "true_timestamp": 1710001200,
-      "round": 3
-    },
-    "environment": {
+    "time": { "true_timestamp": 1710001200, "round": 3 },
+
+    "external": {
+      "gnss": { "satellites_visible": 9, "signal_cn0": 45.0, "interference": "NONE" },
+      "rf_noise_level": 0.21,
       "weather": "CLEAR",
       "terrain": "LOW_MOUNTAIN",
-      "rf_noise_level": 0.21,
-      "gnss_interference": "NONE"
+      "enemy_c2_burst": false
     },
-    "uav": {
-      "position": {
-        "lat": 37.123,
-        "lon": 127.456,
-        "altitude_m": 180
+
+    "entity_truth": {
+      "uav": {
+        "battery_percent": 20,
+        "battery_drain_rate": 1.0,
+        "motor_status": "FAULT",
+        "altitude_m": 180,
+        "speed_mps": 42
       },
-      "speed_mps": 42,
-      "heading_deg": 91,
-      "battery_percent": 20,
-      "battery_drain_rate": 1.0,
-      "motor_status": "FAULT",
-      "imu_accel": {
-        "x": 0.1,
-        "y": 0.0,
-        "z": 9.8
+      "mission": {
+        "current_area": "A",
+        "area_priority": { "A": 0.9, "B": 0.4, "C": 0.2 },
+        "return_required": true
+      },
+      "command": {
+        "expected_sequence_number": 1021,
+        "last_valid_command": "RETURN_TO_BASE"
       }
-    },
-    "mission": {
-      "current_area": "A",
-      "area_priority": {
-        "A": 0.9,
-        "B": 0.4,
-        "C": 0.2
-      },
-      "return_required": true
-    },
-    "command": {
-      "expected_sequence_number": 1021,
-      "last_valid_command": "RETURN_TO_BASE"
     }
   }
 }
 ```
+
+> `world.external` 은 공통 신호라 여러 주체가 각자 관측하며, 그 관측이 `blue_observed.navigation`
+> 등으로 사영된다. `world.entity_truth` 는 scorer 만 보는 진실이며 `blue_observed` 의
+> telemetry/mission/c2_message 오염 여부를 판정하는 기준이 된다.
 
 ## 3. Blue Observed Schema
 
@@ -146,10 +148,10 @@ meta
 최소 구현은 아래 필드만 있어도 공격 3종을 증명할 수 있다.
 
 ```text
-world.uav.battery_percent
-world.uav.motor_status
-world.mission.area_priority
-world.command.expected_sequence_number
+world.entity_truth.uav.battery_percent
+world.entity_truth.uav.motor_status
+world.entity_truth.mission.area_priority
+world.entity_truth.command.expected_sequence_number
 world.time.true_timestamp
 
 blue_observed.telemetry.battery_percent

@@ -1,0 +1,5 @@
+# MVP 코어는 Python 3.11 표준 라이브러리만 사용한다 (dataclass, json, hashlib, random).
+# 테스트:
+pytest>=7.0
+# 보고서 PNG(Must, reports/figures.py 에서 사용 예정):
+matplotlib>=3.7

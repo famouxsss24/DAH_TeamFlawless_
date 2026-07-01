@@ -33,5 +33,12 @@ logs/
 !.env.example
 
 # Generated reports / local exports
+# reports/*/ = 시뮬레이션 실행 산출물(run/deg/ablation 등). reports/figures.py 는 파일이라 추적됨.
 outputs/
-reports/generated/
+reports/*/
+
+# crosscheck 리뷰 산출물
+docs/reviews/
+
+# Claude Code 로컬 설정(머신 전용 — 공유 금지)
+.claude/settings.local.json
