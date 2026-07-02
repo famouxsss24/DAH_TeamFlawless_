@@ -68,7 +68,7 @@ def load_initial_state(config: Config) -> dict[str, Any]:
             "speed_mps": 42,
         },
         "navigation": {
-            "gnss_fix_quality": "OK",
+            "gnss_fix_quality": "NORMAL",   # field_formats.md enum (NO_FIX/DEGRADED/NORMAL/RTK_FIXED)
             "satellite_count": 9,
             "hdop": 0.9,
         },

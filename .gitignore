@@ -34,8 +34,10 @@ logs/
 
 # Generated reports / local exports
 # reports/*/ = 시뮬레이션 실행 산출물(run/deg/ablation 등). reports/figures.py 는 파일이라 추적됨.
+# reports/figures/ 는 보고서 제출용 PNG(Must) 라 예외적으로 추적한다.
 outputs/
 reports/*/
+!reports/figures/
 
 # crosscheck 리뷰 산출물
 docs/reviews/
