@@ -4,6 +4,8 @@
 
 # DAH Flawless — Red/Blue 사이버 AI 시뮬레이션
 
+🔗 **라이브 데모 (프론트, 정적):** https://dah-flawless-web.vercel.app — 설치 없이 3D 리플레이 대시보드를 바로 볼 수 있다. 전체 시뮬레이터는 아래 `docker compose up frontend`.
+
 UAV·UGV·위성통신(SATCOM) 환경을 안전하게 추상화한 시뮬레이션 안에서 **Red AI가 Blue의 관측 입력을 오염**시키고 **Blue AI가 그 모순을 탐지·격리·복구**하는 적대적 공방을 재현한다. 실제 침투 도구가 아니라, "관측을 믿을 수 있는가(observe-integrity)"라는 문제를 AI 대 AI로 증명하는 연구용 시뮬레이터다.
 
 - **Red**: `external_observe`(외부 신호/통신/메타데이터)의 값·시간·순서를 안전한 범위로 변조해 Blue의 임무 판단을 흔든다. 암호를 깨거나 시스템을 장악하지 않는다.
